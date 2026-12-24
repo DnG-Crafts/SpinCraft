@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="images/icon.png" width="128" alt="CncCraft icon">
+  <img src="images/icon.png" width="128" alt="SpinCraft icon">
 </p>
 
-<h1 align="center">Cnc Craft</h1>
+<h1 align="center">SpinCraft</h1>
 
 <p align="center">
   <b>Design, toolpaths, G-code and machine control for CNC routers in one desktop app.</b><br>
