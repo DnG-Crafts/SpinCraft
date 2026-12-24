@@ -10,7 +10,7 @@
   check the job for mistakes, then save the G-code or run it on your machine.
 </p>
 
-![CncCraft with a design and its toolpaths](images/workspace.png)
+![SpinCraft with a design and its toolpaths](images/workspace.png)
 
 ---
 
@@ -46,7 +46,7 @@ Import a greyscale picture (PNG or JPG, white is high) or a 3D model (STL) as a 
 ### Tools
 - A tool library for flat end mills, ball noses, V-bits, drills, drag knives and thread mills.
 - **Add from list:** pick the bits you own from about 200 common metric and imperial bits.
-- **Feeds and speeds calculator:** choose the material and how stiff your machine is, and CncCraft suggests spindle speed, feed, plunge, depth per pass and stepover.
+- **Feeds and speeds calculator:** choose the material and how stiff your machine is, and SpinCraft suggests spindle speed, feed, plunge, depth per pass and stepover.
 
 ### Preview and checks
 - A cut preview that removes material as the job plays, viewed from the top, in 3D, or as front and side sections.
@@ -65,18 +65,18 @@ Import a greyscale picture (PNG or JPG, white is high) or a 3D model (STL) as a 
 ## Getting started
 
 ### Download
-Download the latest `cnccraft.exe` from the Releases page and run it. Nothing needs installing.
+Download the latest `spincraft.exe` from the Releases page and run it. Nothing needs installing.
 
 ### Build from source
 You need [Rust](https://www.rust-lang.org/tools/install) (the stable toolchain).
 
 ```bash
-git clone https://github.com/DnG-Crafts/CnC-Craft
-cd cnccraft
+git clone https://github.com/DnG-Crafts/SpinCraft
+cd spincraft
 cargo build --release
 ```
 
-The program is built as `target/release/cnccraft.exe` (on Windows the icon and version details are built in). Run the tests with `cargo test --release`.
+The program is built as `target/release/spincraft.exe` (on Windows the icon and version details are built in). Run the tests with `cargo test --release`.
 
 ### Your first job, in a few steps
 1. **Setup** (right-hand ribbon): enter the stock size and thickness, and where X/Y and Z zero are.
@@ -93,18 +93,18 @@ The [wiki](../../wiki)  explains every tool and setting step by step.
 ## Files
 | | |
 |---|---|
-| `.ccraft` | CncCraft project (design, toolpaths, stock and tools) |
+| `.ccraft` | SpinCraft project (design, toolpaths, stock and tools) |
 | `.svg`, `.dxf` | Import and export designs |
 | `.png`, `.jpg`, `.stl` | Import 3D reliefs |
 | `.nc`, `.gcode`, `.tap`, `.ngc` | G-code output |
 | `tools.json` | Saved tool library |
 
-Settings are stored in `%APPDATA%\CncCraft\settings.json`.
+Settings are stored in `%APPDATA%\SpinCraft\settings.json`.
 
 ---
 
 ## Safety
-CNC machines are dangerous. Always check G-code in the preview before you run it, keep clamps clear of the cutting area, wear eye and hearing protection, and stay with the machine while it runs. Keep a hand near the emergency stop. The **STOP** button in CncCraft is not a replacement for a hardware emergency stop.
+CNC machines are dangerous. Always check G-code in the preview before you run it, keep clamps clear of the cutting area, wear eye and hearing protection, and stay with the machine while it runs. Keep a hand near the emergency stop. The **STOP** button in SpinCraft is not a replacement for a hardware emergency stop.
 
 ## License
 
