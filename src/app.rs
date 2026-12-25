@@ -191,8 +191,24 @@ pub struct App {
 }
 
 pub fn settings_path() -> Option<PathBuf> {
-    let base = std::env::var("APPDATA").ok().or_else(|| std::env::var("HOME").ok())?;
-    Some(PathBuf::from(base).join("CncCraft").join("settings.json"))
+    Some(settings_base()?.join("SpinCraft").join("settings.json"))
+}
+
+/// Settings saved before the app was renamed from CncCraft; read once if there are no new ones yet.
+pub fn old_settings_path() -> Option<PathBuf> {
+    Some(settings_base()?.join("CncCraft").join("settings.json"))
+}
+
+fn settings_base() -> Option<PathBuf> {
+    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    let base = if cfg!(windows) {
+        PathBuf::from(env("APPDATA").or_else(|| env("USERPROFILE"))?)
+    } else if cfg!(target_os = "macos") {
+        PathBuf::from(env("HOME")?).join("Library").join("Application Support")
+    } else {
+        env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config")))?
+    };
+    Some(base)
 }
 
 fn setup_style(ctx: &egui::Context) {
@@ -224,6 +240,7 @@ impl App {
         let mut settings: AppSettings = if persist {
             settings_path()
                 .and_then(|p| std::fs::read_to_string(p).ok())
+                .or_else(|| old_settings_path().and_then(|p| std::fs::read_to_string(p).ok()))
                 .and_then(|s| serde_json::from_str(&s).ok())
                 .unwrap_or_default()
         } else {
@@ -262,7 +279,7 @@ impl App {
             rect_corner: 0.0,
             poly_sides: 6,
             poly_star: false,
-            text_input: "CncCraft".into(),
+            text_input: "SpinCraft".into(),
             text_font,
             text_height: 20.0,
             text_spacing: 0.0,
@@ -303,7 +320,7 @@ impl App {
             wpos: [0.0; 3],
             mfeed: 0.0,
             mspindle: 0.0,
-            console: vec![("CncCraft console - connect to a machine or the built-in simulator.".into(), LogKind::Info)],
+            console: vec![("SpinCraft console - connect to a machine or the built-in simulator.".into(), LogKind::Info)],
             console_input: String::new(),
             job_progress: None,
             job_running: false,
@@ -324,9 +341,9 @@ impl App {
         };
         // start with an empty stock; `--sample` (or the File menu) loads the sample job
         let want_sample = open.as_ref().map(|p| p.to_string_lossy() == "--sample").unwrap_or(false)
-            || std::env::var("CNCCRAFT_MAKER").is_ok()
-            || std::env::var("CNCCRAFT_CLICK").is_ok()
-            || std::env::var("CNCCRAFT_PREVIEW").is_ok();
+            || std::env::var("SPINCRAFT_MAKER").is_ok()
+            || std::env::var("SPINCRAFT_CLICK").is_ok()
+            || std::env::var("SPINCRAFT_PREVIEW").is_ok();
         if let Some(p) = open.filter(|p| p.to_string_lossy() != "--sample") {
             app.open_path(&p);
         }
@@ -334,7 +351,7 @@ impl App {
             app.sample_design();
             app.status = "Loaded the sample project".into();
         }
-        if std::env::var("CNCCRAFT_EMPTY").is_ok() {
+        if std::env::var("SPINCRAFT_EMPTY").is_ok() {
             // test hook: start from an empty design (keeps the stock)
             app.doc = Document { stock: app.doc.stock.clone(), ..Document::default() };
             app.selection.clear();
@@ -342,7 +359,7 @@ impl App {
             app.status = "Ready".into();
         }
         // testing helpers: open a tab, the preview or the simulator at start
-        match std::env::var("CNCCRAFT_TAB").unwrap_or_default().as_str() {
+        match std::env::var("SPINCRAFT_TAB").unwrap_or_default().as_str() {
             "tools" => app.right_tab = RightTab::Tools,
             "stock" => app.right_tab = RightTab::Stock,
             "machine" => app.right_tab = RightTab::Machine,
@@ -356,13 +373,13 @@ impl App {
             "modify" => app.right_tab = RightTab::Modify,
             _ => {}
         }
-        if let Ok(m) = std::env::var("CNCCRAFT_MAKER") {
+        if let Ok(m) = std::env::var("SPINCRAFT_MAKER") {
             for k in m.split(',') {
                 app.design.gear_pair = true;
                 app.run_maker(k);
             }
         }
-        if let Ok(c) = std::env::var("CNCCRAFT_CLICK") {
+        if let Ok(c) = std::env::var("SPINCRAFT_CLICK") {
             // test hook: "x,y,times" clicks at a design point
             let v: Vec<f64> = c.split(',').filter_map(|s| s.parse().ok()).collect();
             if v.len() >= 3 {
@@ -371,7 +388,7 @@ impl App {
                 }
             }
         }
-        if let Ok(m) = std::env::var("CNCCRAFT_MODIFY") {
+        if let Ok(m) = std::env::var("SPINCRAFT_MODIFY") {
             // test hook: run Modify tools on the current selection
             let sel = app.selection.clone();
             for k in m.split(',') {
@@ -379,13 +396,13 @@ impl App {
                 app.run_modify(k);
             }
         }
-        if let Ok(t) = std::env::var("CNCCRAFT_TOOL") {
+        if let Ok(t) = std::env::var("SPINCRAFT_TOOL") {
             // test hook: start with a drawing tool
             if let Some(tool) = CanvasTool::ALL.iter().find(|c| format!("{:?}", c).eq_ignore_ascii_case(&t)) {
                 app.tool = *tool;
             }
         }
-        if std::env::var("CNCCRAFT_GUIDES").is_ok() {
+        if std::env::var("SPINCRAFT_GUIDES").is_ok() {
             // test hook: guides, a dimension and four-way symmetry
             app.doc.guides = vec![(true, 150.0), (false, 100.0)];
             app.doc.dims.push(([20.0, 10.0], [280.0, 10.0]));
@@ -394,13 +411,13 @@ impl App {
             app.tool = CanvasTool::Line;
             app.line_pts = vec![[160.0, 110.0], [220.0, 130.0], [200.0, 170.0]];
         }
-        if std::env::var("CNCCRAFT_NEST").is_ok() {
+        if std::env::var("SPINCRAFT_NEST").is_ok() {
             app.select_all();
             app.ungroup();
             app.select_all();
             app.nest_selected();
         }
-        if std::env::var("CNCCRAFT_FX").is_ok() {
+        if std::env::var("SPINCRAFT_FX").is_ok() {
             // test hook: an envelope effect on the selected shape
             if let Some(id) = app.selection.first().copied() {
                 if let Some(s) = app.doc.shapes.iter_mut().find(|s| s.id == id) {
@@ -414,13 +431,13 @@ impl App {
                 }
             }
         }
-        if std::env::var("CNCCRAFT_TILES").is_ok() {
+        if std::env::var("SPINCRAFT_TILES").is_ok() {
             app.select_all();
             app.design.tile_joint = crate::tiles::Joint::Puzzle;
             app.split_into_tiles();
             app.needs_fit = true;
         }
-        if std::env::var("CNCCRAFT_STAMP").is_ok() {
+        if std::env::var("SPINCRAFT_STAMP").is_ok() {
             if app.selection.is_empty() {
                 // the sample's lettering and star make a good stamp
                 app.selection = app.doc.shapes.iter().filter(|s| s.text.is_some() || s.kind == ShapeKind::Polygon).map(|s| s.id).collect();
@@ -428,7 +445,7 @@ impl App {
             app.make_stamp();
             app.needs_fit = true;
         }
-        if std::env::var("CNCCRAFT_TEXTURE").is_ok() {
+        if std::env::var("SPINCRAFT_TEXTURE").is_ok() {
             // test hook: texture the whole stock
             let tool = app.settings.tools.iter().find(|t| t.kind == ToolKind::BallNose).cloned().unwrap_or_else(|| app.settings.tools[0].clone());
             let id = app.doc.new_id();
@@ -437,14 +454,14 @@ impl App {
             app.doc.toolpaths.insert(0, tp);
             app.job_dirty = true;
         }
-        if std::env::var("CNCCRAFT_CLAMP").is_ok() {
+        if std::env::var("SPINCRAFT_CLAMP").is_ok() {
             // test hook: a clamp at the plate's corner
             let id = app.doc.new_id();
             app.doc.shapes.push(Shape { id, kind: ShapeKind::Rect, paths: vec![geom::rect_path([2.0, 2.0], [15.0, 15.0], 0.0)], group: None, text: None, fx: None });
             app.doc.keepout.push(id);
             app.job_dirty = true;
         }
-        if std::env::var("CNCCRAFT_INLAY").is_ok() {
+        if std::env::var("SPINCRAFT_INLAY").is_ok() {
             // test hook: a V-carve inlay pocket and plug from the selection
             if app.selection.is_empty() {
                 app.select_all();
@@ -454,7 +471,7 @@ impl App {
             app.right_tab = RightTab::Toolpaths;
             app.needs_fit = true;
         }
-        if std::env::var("CNCCRAFT_MYMACHINE").is_ok() {
+        if std::env::var("SPINCRAFT_MYMACHINE").is_ok() {
             // test hook: one machine of the person's own, saved, then edited
             app.settings.machine.name = "Garage router".into();
             app.settings.machine.bed_w = 1220.0;
@@ -464,12 +481,12 @@ impl App {
             app.settings.machine.safe_z = 12.0;
             app.settings.machine.name = "Garage router (new spindle)".into();
             app.settings_open = true;
-            if std::env::var("CNCCRAFT_MYMACHINE").unwrap_or_default() == "dialog" {
+            if std::env::var("SPINCRAFT_MYMACHINE").unwrap_or_default() == "dialog" {
                 app.design.machine_dialog = true;
                 app.design.machine_new_name = "Workshop 4x2".into();
             }
         }
-        if std::env::var("CNCCRAFT_RELIEF").is_ok() {
+        if std::env::var("SPINCRAFT_RELIEF").is_ok() {
             // test hook: a wavy relief with rough and finish toolpaths, and the feeds window
             let n = 200;
             let hm: Vec<f64> = (0..n * n)
@@ -483,12 +500,12 @@ impl App {
             app.add_toolpath(OpKind::Rough3D);
             app.add_toolpath(OpKind::Finish3D);
             app.selected_tool = app.settings.tools.first().map(|t| t.id);
-            app.design.feeds_open = std::env::var("CNCCRAFT_RELIEF").unwrap_or_default() != "nofeeds";
+            app.design.feeds_open = std::env::var("SPINCRAFT_RELIEF").unwrap_or_default() != "nofeeds";
         }
-        if std::env::var("CNCCRAFT_TOOLCAT").is_ok() {
+        if std::env::var("SPINCRAFT_TOOLCAT").is_ok() {
             // test hook: the tool list open on the library tab with a few bits ticked
             app.right_tab = RightTab::Tools;
-            if std::env::var("CNCCRAFT_TOOLCAT").unwrap_or_default() == "many" {
+            if std::env::var("SPINCRAFT_TOOLCAT").unwrap_or_default() == "many" {
                 for (k, c) in crate::toolcat::catalogue().into_iter().take(40).enumerate() {
                     let mut t = c.tool;
                     t.id = 100 + k as u64;
@@ -501,45 +518,45 @@ impl App {
                 app.design.catalog_pick.extend([2, 3, 5]);
             }
         }
-        if std::env::var("CNCCRAFT_CHECKS").is_ok() {
+        if std::env::var("SPINCRAFT_CHECKS").is_ok() {
             app.open_checks();
         }
-        if std::env::var("CNCCRAFT_CHAMFER").is_ok() {
+        if std::env::var("SPINCRAFT_CHAMFER").is_ok() {
             app.design.chamfer = true;
         }
-        if std::env::var("CNCCRAFT_LIGHT").is_ok() {
+        if std::env::var("SPINCRAFT_LIGHT").is_ok() {
             app.settings.light_theme = true;
             crate::design_ui::apply_theme(&cc.egui_ctx, true);
         }
-        if let Ok(v) = std::env::var("CNCCRAFT_VIEW") {
+        if let Ok(v) = std::env::var("SPINCRAFT_VIEW") {
             // test hook: preview view (iso, front, side)
             app.design.cam.view = match v.as_str() {
                 "front" => crate::view3d::PreviewView::Front,
                 "side" => crate::view3d::PreviewView::Side,
                 _ => crate::view3d::PreviewView::Iso,
             };
-            app.sim_show_paths = std::env::var("CNCCRAFT_PATHS").is_ok();
+            app.sim_show_paths = std::env::var("SPINCRAFT_PATHS").is_ok();
         }
-        if std::env::var("CNCCRAFT_PREVIEW").is_ok() {
+        if std::env::var("SPINCRAFT_PREVIEW").is_ok() {
             app.preview_open = true;
         }
-        if let Ok(v) = std::env::var("CNCCRAFT_TP") {
+        if let Ok(v) = std::env::var("SPINCRAFT_TP") {
             // test hook: show the settings of the n-th toolpath (1 = first)
             let n = v.parse::<usize>().unwrap_or(1).max(1) - 1;
             app.selected_tp = app.doc.toolpaths.get(n).map(|t| t.id);
             app.right_tab = RightTab::Toolpaths;
         }
-        if std::env::var("CNCCRAFT_SELECTALL").is_ok() {
+        if std::env::var("SPINCRAFT_SELECTALL").is_ok() {
             app.select_all();
         }
-        if std::env::var("CNCCRAFT_RESUME").is_ok() {
+        if std::env::var("SPINCRAFT_RESUME").is_ok() {
             // test hook: the resume window at the start of the second toolpath
             app.regenerate();
             let starts: Vec<usize> = app.job.gcode.iter().enumerate().filter(|(_, l)| l.starts_with("; ---")).map(|(i, _)| i + 1).collect();
             app.design.resume_line = starts.get(1).or(starts.first()).copied().unwrap_or(1);
             app.design.resume_open = true;
         }
-        if std::env::var("CNCCRAFT_SIM").is_ok() {
+        if std::env::var("SPINCRAFT_SIM").is_ok() {
             app.machine.send(crate::machine::Cmd::Connect(machine::SIMULATOR.into(), 115200));
         }
         app

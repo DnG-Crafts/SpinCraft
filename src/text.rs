@@ -8,32 +8,55 @@ pub const BUILTIN: &str = "Built-in sans";
 /// Lists fonts available on this computer (file stem, full path).
 pub fn system_fonts() -> Vec<(String, String)> {
     let mut out = vec![(BUILTIN.to_string(), String::new())];
-    let dirs = [
-        std::env::var("WINDIR").map(|w| format!("{w}\\Fonts")).unwrap_or_else(|_| "C:\\Windows\\Fonts".into()),
-        std::env::var("LOCALAPPDATA").map(|l| format!("{l}\\Microsoft\\Windows\\Fonts")).unwrap_or_default(),
-        "/usr/share/fonts/truetype".into(),
-    ];
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut dirs: Vec<String> = vec![];
+    if cfg!(windows) {
+        dirs.push(std::env::var("WINDIR").map(|w| format!("{w}\\Fonts")).unwrap_or_else(|_| "C:\\Windows\\Fonts".into()));
+        dirs.push(std::env::var("LOCALAPPDATA").map(|l| format!("{l}\\Microsoft\\Windows\\Fonts")).unwrap_or_default());
+    } else if cfg!(target_os = "macos") {
+        dirs.push("/System/Library/Fonts".into());
+        dirs.push("/Library/Fonts".into());
+        if !home.is_empty() {
+            dirs.push(format!("{home}/Library/Fonts"));
+        }
+    } else {
+        dirs.push("/usr/share/fonts".into());
+        dirs.push("/usr/local/share/fonts".into());
+        if !home.is_empty() {
+            dirs.push(format!("{home}/.local/share/fonts"));
+            dirs.push(format!("{home}/.fonts"));
+        }
+    }
+    let mut found: Vec<(String, String)> = vec![];
     for d in dirs {
-        if d.is_empty() {
+        if !d.is_empty() {
+            collect_fonts(std::path::Path::new(&d), 0, &mut found);
+        }
+    }
+    found.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+    found.dedup_by(|a, b| a.0.eq_ignore_ascii_case(&b.0));
+    out.extend(found);
+    out
+}
+
+/// Font files in a folder; Linux and macOS keep them in sub-folders, so look a few levels down.
+fn collect_fonts(dir: &std::path::Path, depth: u32, out: &mut Vec<(String, String)>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            if depth < 4 {
+                collect_fonts(&p, depth + 1, out);
+            }
             continue;
         }
-        let Ok(rd) = std::fs::read_dir(&d) else { continue };
-        let mut found: Vec<(String, String)> = rd
-            .flatten()
-            .filter_map(|e| {
-                let p = e.path();
-                let ext = p.extension()?.to_string_lossy().to_lowercase();
-                if ext == "ttf" || ext == "otf" {
-                    Some((p.file_stem()?.to_string_lossy().to_string(), p.to_string_lossy().to_string()))
-                } else {
-                    None
-                }
-            })
-            .collect();
-        found.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
-        out.extend(found);
+        let Some(ext) = p.extension().map(|x| x.to_string_lossy().to_lowercase()) else { continue };
+        if ext == "ttf" || ext == "otf" {
+            if let Some(stem) = p.file_stem() {
+                out.push((stem.to_string_lossy().to_string(), p.to_string_lossy().to_string()));
+            }
+        }
     }
-    out
 }
 
 struct Builder {

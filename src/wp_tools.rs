@@ -1,5 +1,5 @@
 //! Workplane tools: Star, Trim, Knife, Shape Builder, Round-corner tool,
-//! node add/delete and snapping to other shapes. Geometry works on CncCraft polylines (mm, Y up).
+//! node add/delete and snapping to other shapes. Geometry works on SpinCraft polylines (mm, Y up).
 
 use crate::app::App;
 use crate::geom::{self, dist};

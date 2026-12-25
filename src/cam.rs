@@ -1776,7 +1776,7 @@ fn gcode(inp: &CamInput, job: &Job) -> Vec<String> {
     let off = doc.stock.job_offset();
     let zoff = doc.stock.top_z();
     let mut g = vec![];
-    g.push("; Made with CncCraft".to_string());
+    g.push("; Made with SpinCraft".to_string());
     g.push(format!(
         "; Stock {} x {} x {} mm, {} origin, Z zero at {}",
         doc.stock.width,

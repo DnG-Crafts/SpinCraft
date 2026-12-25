@@ -72,12 +72,12 @@ fn version_info() -> Vec<u8> {
     }
     let vs = format!("{}.{}.{}.{}", ver[0], ver[1], ver[2], ver[3]);
     let strings: Vec<Vec<u8>> = [
-        ("CompanyName", "CncCraft"),
-        ("FileDescription", "CncCraft - CNC router design, toolpaths and machine control"),
+        ("CompanyName", "SpinCraft"),
+        ("FileDescription", "SpinCraft - CNC router design, toolpaths and machine control"),
         ("FileVersion", vs.as_str()),
-        ("InternalName", "cnccraft"),
-        ("OriginalFilename", "cnccraft.exe"),
-        ("ProductName", "CncCraft"),
+        ("InternalName", "spincraft"),
+        ("OriginalFilename", "spincraft.exe"),
+        ("ProductName", "SpinCraft"),
         ("ProductVersion", vs.as_str()),
     ]
     .iter()
@@ -249,7 +249,7 @@ fn main() {
     res.push((14, 1, group)); // RT_GROUP_ICON: the first one is the program's icon
     res.push((16, 1, version_info())); // RT_VERSION
     let obj = coff_resources(&res, machine, reloc);
-    let path = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join(if msvc { "cnccraft_resources.obj" } else { "cnccraft_resources.o" });
+    let path = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join(if msvc { "spincraft_resources.obj" } else { "spincraft_resources.o" });
     std::fs::write(&path, obj).expect("write the icon resources");
     println!("cargo:rustc-link-arg-bins={}", path.display());
 }

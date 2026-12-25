@@ -280,8 +280,8 @@ impl App {
 
     pub fn open_dialog(&mut self) {
         if let Some(p) = rfd::FileDialog::new()
-            .add_filter("All supported", &["ccraft", "svg", "dxf"])
-            .add_filter("CncCraft project", &["ccraft"])
+            .add_filter("All supported", &["scraft", "ccraft", "svg", "dxf"])
+            .add_filter("SpinCraft project", &["scraft", "ccraft"])
             .pick_file()
         {
             self.open_path(&p);
@@ -318,14 +318,14 @@ impl App {
 
     pub fn save(&mut self, save_as: bool) {
         let path = if save_as || self.project_path.is_none() {
-            rfd::FileDialog::new().add_filter("CncCraft project", &["ccraft"]).set_file_name("project.ccraft").save_file()
+            rfd::FileDialog::new().add_filter("SpinCraft project", &["scraft"]).set_file_name("project.scraft").save_file()
         } else {
             self.project_path.clone()
         };
         let Some(path) = path else { return };
         let used: Vec<u64> = self.doc.toolpaths.iter().map(|t| t.tool_id).collect();
         let pf = ProjectFile {
-            app: "CncCraft".into(),
+            app: "SpinCraft".into(),
             version: 1,
             document: self.doc.clone(),
             tools: self.settings.tools.iter().filter(|t| used.contains(&t.id)).cloned().collect(),
@@ -340,7 +340,7 @@ impl App {
         }
     }
 
-    /// Saves under the next numbered name (job.ccraft → job_2.ccraft → job_3.ccraft …).
+    /// Saves under the next numbered name (job.scraft → job_2.scraft → job_3.scraft …).
     pub fn increment_save(&mut self) {
         let Some(path) = self.project_path.clone() else {
             self.save(true);
@@ -351,11 +351,11 @@ impl App {
             Some((b, num)) if num.chars().all(|c| c.is_ascii_digit()) && !num.is_empty() => (b.to_string(), num.parse::<u32>().unwrap_or(1) + 1),
             _ => (stem.clone(), 2),
         };
-        let mut next = path.with_file_name(format!("{base}_{n}.ccraft"));
+        let mut next = path.with_file_name(format!("{base}_{n}.scraft"));
         let mut k = n;
         while next.exists() {
             k += 1;
-            next = path.with_file_name(format!("{base}_{k}.ccraft"));
+            next = path.with_file_name(format!("{base}_{k}.scraft"));
         }
         self.project_path = Some(next);
         self.save(false);
@@ -427,7 +427,7 @@ impl App {
                 true
             }
             Ok(_) => {
-                self.status = "That file has no shapes CncCraft can use".into();
+                self.status = "That file has no shapes SpinCraft can use".into();
                 false
             }
             Err(e) => {

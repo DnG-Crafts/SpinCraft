@@ -110,8 +110,8 @@ impl App {
             self.offset_open = open;
         }
         if self.about_open {
-            egui::Window::new("About CncCraft").open(&mut self.about_open).resizable(false).show(ctx, |ui| {
-                ui.heading(RichText::new("CncCraft").color(ACCENT));
+            egui::Window::new("About SpinCraft").open(&mut self.about_open).resizable(false).show(ctx, |ui| {
+                ui.heading(RichText::new("SpinCraft").color(ACCENT));
                 ui.label("Design, toolpaths and machine control for CNC routers.");
                 ui.label("Draw or import shapes, add profile, pocket, drill and V-carve toolpaths, preview the cut and send it to a GRBL machine.");
                 ui.label(RichText::new("Version 0.1").weak());
@@ -429,7 +429,7 @@ impl App {
             ui.end_row();
         });
         if m.dialect != Dialect::Grbl {
-            ui.label(RichText::new(format!("Saved G-code is written for {}. Sending jobs straight from CncCraft works with GRBL{}; otherwise save the file and open it in your controller.", m.dialect.label(), if m.dialect == Dialect::Marlin { " and Marlin" } else { "" })).small().color(Color32::from_rgb(250, 200, 70)));
+            ui.label(RichText::new(format!("Saved G-code is written for {}. Sending jobs straight from SpinCraft works with GRBL{}; otherwise save the file and open it in your controller.", m.dialect.label(), if m.dialect == Dialect::Marlin { " and Marlin" } else { "" })).small().color(Color32::from_rgb(250, 200, 70)));
         }
         ui.separator();
         ui.checkbox(&mut m.home_on_start, "Home the machine at the start of each job");

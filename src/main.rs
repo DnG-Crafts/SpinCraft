@@ -46,21 +46,21 @@ fn main() -> eframe::Result<()> {
         open = Some(args[i].clone().into());
         i += 1;
     }
-    if let Ok(p) = std::env::var("CNCCRAFT_ICON_PNG") {
+    if let Ok(p) = std::env::var("SPINCRAFT_ICON_PNG") {
         // testing helper: write the icon as a picture and stop
         let _ = image::save_buffer(p, &icon::icon_rgba(256), 256, 256, image::ExtendedColorType::Rgba8);
         return Ok(());
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("CncCraft")
+            .with_title("SpinCraft")
             .with_inner_size([1440.0, 900.0])
             .with_min_inner_size([900.0, 600.0])
             .with_icon(std::sync::Arc::new(egui::IconData { rgba: icon::icon_rgba(128), width: 128, height: 128 })),
         ..Default::default()
     };
     eframe::run_native(
-        "CncCraft",
+        "SpinCraft",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, screenshot, open)))),
     )

@@ -1,4 +1,4 @@
-// The CncCraft icon, drawn from simple shapes: a router bit carving a groove into a wooden board
+// The SpinCraft icon, drawn from simple shapes: a router bit carving a groove into a wooden board
 // on a dark rounded tile. Shared by build.rs (the .exe icon) and the app (the window icon).
 
 /// Colour (straight RGBA, 0..1) of the icon at (u, v) in 0..1, v going down; alpha 0 outside.

@@ -278,7 +278,7 @@ impl App {
                         ui.close_menu();
                         self.keys_open = true;
                     }
-                    if ui.button("About CncCraft").clicked() {
+                    if ui.button("About SpinCraft").clicked() {
                         ui.close_menu();
                         self.about_open = true;
                     }
@@ -520,7 +520,7 @@ impl eframe::App for App {
             self.regenerate();
         }
         let title = format!(
-            "{} - CncCraft",
+            "{} - SpinCraft",
             self.project_path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "untitled".into())
         );
         if title != self.title {

@@ -1,4 +1,4 @@
-//! Object-modifying design tools working on CncCraft's shape format (polylines in
+//! Object-modifying design tools working on SpinCraft's shape format (polylines in
 //! millimetres, Y up): warps, smoothing, hatch, lattice, knockout,
 //! inlay, contour, stencil bridges, shadows/extrude, radial repeat, blend, clip, knife,
 //! copy along path, fit into, dock, convex hull, oriented bounding box and stone/hole templates.
@@ -146,7 +146,7 @@ impl Warp {
     }
 }
 
-/// Bends `paths` inside `area` (min, max in CncCraft's Y-up coordinates).
+/// Bends `paths` inside `area` (min, max in SpinCraft's Y-up coordinates).
 pub fn warp(paths: &[Path], area: (P, P), kind: Warp, amount: f64) -> Vec<Path> {
     let (mn, mx) = area;
     // flip to y-down so the effects read naturally (top is "up")

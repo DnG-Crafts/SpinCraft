@@ -137,7 +137,7 @@ impl SimLink {
             speed: 5.0,
             last_tick: Instant::now(),
         };
-        s.reply("\r\nGrbl 1.1h ['$' for help] (CncCraft simulator)");
+        s.reply("\r\nGrbl 1.1h ['$' for help] (SpinCraft simulator)");
         s
     }
     fn reply(&mut self, s: &str) {
@@ -430,7 +430,7 @@ impl Link for SimLink {
                     self.hold = false;
                     self.spindle = 0.0;
                     self.inbuf.clear();
-                    self.reply("Grbl 1.1h ['$' for help] (CncCraft simulator)");
+                    self.reply("Grbl 1.1h ['$' for help] (SpinCraft simulator)");
                 }
                 0x85 => {
                     // jog cancel: drop queued jog moves and stop where we are
